@@ -24,49 +24,10 @@
   </script>
 
   <meta charset="UTF-8">
-  <script>
-    (function() {
-      try {
-        const ct = localStorage.getItem('all_in_one_color_theme') || 'slate';
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = (savedTheme === 'dark' || (!savedTheme && prefersDark));
-        const bgMap = {
-          monochrome: { dark: '#0b0d10', light: '#f6f7f8' },
-          emerald:    { dark: '#0b0d10', light: '#f6f7f8' },
-          ocean:      { dark: '#0b0d10', light: '#f6f7f8' },
-          amethyst:   { dark: '#0b0d10', light: '#f6f7f8' },
-          amber:      { dark: '#0b0d10', light: '#f6f7f8' },
-          crimson:    { dark: '#0b0d10', light: '#f6f7f8' },
-          rose:       { dark: '#0b0d10', light: '#f6f7f8' },
-          teal:       { dark: '#0b0d10', light: '#f6f7f8' },
-          lavender:   { dark: '#0b0d10', light: '#f6f7f8' },
-          coral:      { dark: '#0b0d10', light: '#f6f7f8' },
-          sage:       { dark: '#0b0d10', light: '#f6f7f8' },
-          mocha:      { dark: '#0b0d10', light: '#f6f7f8' },
-          nord:       { dark: '#0b0d10', light: '#f6f7f8' },
-          gold:       { dark: '#0b0d10', light: '#f6f7f8' },
-          slate:      { dark: '#0b0d10', light: '#f6f7f8' }
-        };
-        const themeColors = bgMap[ct] || bgMap.slate;
-        const bg = isDark ? themeColors.dark : themeColors.light;
-        if (isDark) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-        document.documentElement.style.backgroundColor = bg;
-      } catch (e) {}
-    })();
-  </script>
   <style>
     html.dark, html.dark body {
       background-color: #020617 !important;
       color: #f8fafc !important;
-    }
-    html:not(.dark), html:not(.dark) body {
-      background-color: #f1f5f9 !important;
-      color: #0f172a !important;
     }
   
     /* Universal Zoom-Safe Modal Architecture (Never cut off top on any zoom level) */
@@ -664,15 +625,6 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
             aria-label="Medical Summary"
             class="p-1.5 sm:p-2 text-slate-900 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-700 rounded-xl border-2 border-slate-700 dark:border-slate-700 shadow-sm transition flex items-center justify-center font-bold">
             <span class="text-base font-bold"><svg class="ico" aria-hidden="true"><use href="#i-file-text"/></svg></span>
-          </button>
-
-          <!-- Dark Mode Toggle Button -->
-          <button 
-            id="themeToggleBtn" 
-            onclick="toggleTheme()" 
-            title="Toggle Light / Dark Mode"
-            class="p-1.5 sm:p-2 text-slate-900 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-900 hover:text-white dark:hover:bg-slate-700 rounded-xl border-2 border-slate-700 dark:border-slate-700 shadow-sm transition flex items-center justify-center font-bold">
-            <span id="themeToggleIcon" class="text-base font-bold"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></span>
           </button>
 
           <!-- Settings Button (Top Right Header) -->
@@ -2195,40 +2147,8 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
         Object.keys(localStorage)
           .filter(k => /^(hub_|mt_|workout-tracker)/.test(k) || ['allinone_side', 'allinone_sync_restored_kept_hub', 'allinone_restore_incomplete', 'all_in_one_ui_style'].includes(k))
           .forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem('theme');
       } catch (e) {}
-    }
-
-    /* =====================================================================
-       THEME (DARK MODE) MANAGEMENT
-       ===================================================================== */
-    function initTheme() {
-      let savedTheme = null;
-      try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        document.documentElement.classList.add('dark');
-        updateThemeIcon(true);
-      } else {
-        document.documentElement.classList.remove('dark');
-        updateThemeIcon(false);
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
-      saveLookToSettings('darkMode', isDark);
-      updateThemeIcon(isDark);
-      const ct = getStoredColorTheme();
-      setAppColorTheme(ct, false);
-      showToast(isDark ? 'Dark mode on' : 'Light mode on');
-    }
-
-    function updateThemeIcon(isDark) {
-      const icon = document.getElementById('themeToggleIcon');
-      if (icon) {
-        icon.innerHTML = window.icon(isDark ? 'sun' : 'moon');
-      }
     }
 
     /* =====================================================================
@@ -2322,6 +2242,8 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
             dateFormat: 'MM/DD/YYYY',
             ...state.settings
           };
+          const hadDarkMode = 'darkMode' in state.settings;
+          delete state.settings.darkMode; // Light mode was removed.
 
           // Ensure arrays exist
           if (!Array.isArray(state.appointments)) state.appointments = [];
@@ -2341,7 +2263,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
           // The old Mental Health sessions log, the Labs list and the document folders were removed (12/2026):
           // their saved entries are deleted, including any in the Recycle Bin. With sync on, other devices follow.
           const REMOVED_COLS = ['mental', 'labs', 'docFolders'];
-          if (REMOVED_COLS.some(c => c in state) || (Array.isArray(state.recycleBin) && state.recycleBin.some(r => r && REMOVED_COLS.includes(r.collection)))) {
+          if (hadDarkMode || REMOVED_COLS.some(c => c in state) || (Array.isArray(state.recycleBin) && state.recycleBin.some(r => r && REMOVED_COLS.includes(r.collection)))) {
             REMOVED_COLS.forEach(c => { delete state[c]; });
             if (Array.isArray(state.recycleBin)) state.recycleBin = state.recycleBin.filter(r => !(r && REMOVED_COLS.includes(r.collection)));
             saveState();
@@ -8619,8 +8541,8 @@ ${records}` , cache_control: { type: 'ephemeral' } },
         bg.style.opacity = `${op}`;
       }
 
-      // 2. Look (color theme, dark/light): kept with the synced settings, so Safari, a Dock or Home Screen
-      // copy and the other device all open with the last one picked, not the default
+      // 2. Color theme: kept with the synced settings, so Safari, a Dock or Home Screen copy and the
+      // other device all open with the last one picked, not the default
       applySavedLook();
     }
 
@@ -8632,16 +8554,10 @@ ${records}` , cache_control: { type: 'ephemeral' } },
           localStorage.setItem('all_in_one_color_theme', ct);
           setAppColorTheme(ct, false);
         }
-        if (typeof st.darkMode === 'boolean' && localStorage.getItem('theme') !== (st.darkMode ? 'dark' : 'light')) {
-          localStorage.setItem('theme', st.darkMode ? 'dark' : 'light');
-          initTheme();
-          setAppColorTheme(getStoredColorTheme(), false);
-        }
         // Picked before this was kept with the settings: save it there now, so it reaches the other copies
-        const localCt = localStorage.getItem('all_in_one_color_theme'), localDark = localStorage.getItem('theme');
+        const localCt = localStorage.getItem('all_in_one_color_theme');
         let changed = false;
         if (st.colorTheme === undefined && VALID_COLOR_THEMES.includes(localCt)) { st.colorTheme = localCt; changed = true; }
-        if (st.darkMode === undefined && (localDark === 'dark' || localDark === 'light')) { st.darkMode = localDark === 'dark'; changed = true; }
         if (changed && !window.stateLoadFailed) { state.settings = st; saveState(); }
       } catch (e) {}
     }
@@ -8900,7 +8816,6 @@ ${records}` , cache_control: { type: 'ephemeral' } },
        INITIALIZATION
        ===================================================================== */
     window.addEventListener('DOMContentLoaded', async () => {
-      initTheme();
       removeOldStorage();
       loadState();
       await purgeExpiredRecycleBin();
@@ -9107,30 +9022,10 @@ ${records}` , cache_control: { type: 'ephemeral' } },
       }
     }
 
-    const BG_COLOR_MAP = {
-      monochrome: { dark: '#0b0d10', light: '#f6f7f8' },
-      emerald:    { dark: '#0b0d10', light: '#f6f7f8' },
-      ocean:      { dark: '#0b0d10', light: '#f6f7f8' },
-      amethyst:   { dark: '#0b0d10', light: '#f6f7f8' },
-      amber:      { dark: '#0b0d10', light: '#f6f7f8' },
-      crimson:    { dark: '#0b0d10', light: '#f6f7f8' },
-      rose:       { dark: '#0b0d10', light: '#f6f7f8' },
-      teal:       { dark: '#0b0d10', light: '#f6f7f8' },
-      lavender:   { dark: '#0b0d10', light: '#f6f7f8' },
-      coral:      { dark: '#0b0d10', light: '#f6f7f8' },
-      sage:       { dark: '#0b0d10', light: '#f6f7f8' },
-      mocha:      { dark: '#0b0d10', light: '#f6f7f8' },
-      nord:       { dark: '#0b0d10', light: '#f6f7f8' },
-      gold:       { dark: '#0b0d10', light: '#f6f7f8' },
-      slate:      { dark: '#0b0d10', light: '#f6f7f8' }
-    };
-
     function setAppColorTheme(themeName, save = true) {
       const theme = VALID_COLOR_THEMES.includes(themeName) ? themeName : DEFAULT_COLOR_THEME;
       document.documentElement.setAttribute('data-color-theme', theme);
-      const isDark = document.documentElement.classList.contains('dark');
-      const colors = BG_COLOR_MAP[theme] || BG_COLOR_MAP.slate;
-      document.documentElement.style.backgroundColor = isDark ? colors.dark : colors.light;
+      document.documentElement.style.backgroundColor = '#0b0d10';
       if (save) {
         try {
           localStorage.setItem('all_in_one_color_theme', theme);
