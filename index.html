@@ -998,9 +998,9 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
 
         <!-- Status Filter: Upcoming vs Past -->
         <div class="flex items-center space-x-2">
-          <button onclick="filterAppointmentsStatus('all')" id="apt-status-all" class="px-2.5 py-1 rounded-md text-xs font-semibold text-indigo-600 dark:text-indigo-400 underline">All</button>
-          <button onclick="filterAppointmentsStatus('upcoming')" id="apt-status-upcoming" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-indigo-600">Upcoming</button>
-          <button onclick="filterAppointmentsStatus('past')" id="apt-status-past" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-indigo-600">Past History</button>
+          <button onclick="filterAppointmentsStatus('all')" id="apt-status-all" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-indigo-600">All (<span id="count-status-all-apts">0</span>)</button>
+          <button onclick="filterAppointmentsStatus('upcoming')" id="apt-status-upcoming" class="px-2.5 py-1 rounded-md text-xs font-bold text-indigo-600 dark:text-indigo-400 underline">Upcoming (<span id="count-status-upcoming-apts">0</span>)</button>
+          <button onclick="filterAppointmentsStatus('past')" id="apt-status-past" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-indigo-600">Past History (<span id="count-status-past-apts">0</span>)</button>
         </div>
       </div>
 
@@ -2405,6 +2405,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       // A search is for the page it was typed on: start fresh when coming back
       if (tabId !== currentTab && typeof erEditing !== 'undefined') erEditing = null;
       if (tabId !== currentTab) ['medSearchInput', 'aptSearchInput'].forEach(sid => { const box = document.getElementById(sid); if (box) box.value = ''; });
+      if (tabId === 'appointments') currentAptStatusFilter = 'upcoming';
       currentTab = tabId;
       const views = ['dashboard', 'appointments', 'medications', 'surgeries', 'dental', 'rheumatology', 'mental', 'vaccines', 'urology', 'specialty', 'ai', 'er', 'doctors'];
       document.querySelectorAll('#customSpecialtyNav .nav-tab').forEach(navEl => {
@@ -4174,15 +4175,18 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
     /* =====================================================================
        BADGES & COUNTS
        ===================================================================== */
-    function getUpcomingAppointmentCount() {
-      return (state.appointments || []).filter(a => a && a.status === 'upcoming').length;
+    function getAppointmentStatusCount(status) {
+      const apts = state.appointments || [];
+      if (status === 'all') return apts.length;
+      return apts.filter(a => a && a.status === status).length;
     }
 
     async function updateBadgesAndCounts() {
       updateRecycleBinCount();
       // 1. Appointments count badge
       const badgeApt = document.getElementById('badge-appointments');
-      if (badgeApt) badgeApt.innerText = getUpcomingAppointmentCount();
+      if (badgeApt) badgeApt.innerText = getAppointmentStatusCount('upcoming');
+      updateAppointmentStatusFilterUI();
 
       // 2. Medications count badge
       const badgeMed = document.getElementById('badge-medications');
@@ -4228,7 +4232,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
        APPOINTMENTS & VISITS (IN-PERSON VS VIRTUAL CATEGORIZATION)
        ===================================================================== */
     let currentAptFormatFilter = 'all';
-    let currentAptStatusFilter = 'all';
+    let currentAptStatusFilter = 'upcoming';
     let currentDashAptFilter = 'all';
 
     function toggleAptFormatFields(format) {
@@ -4272,18 +4276,23 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       renderAppointments();
     }
 
-    function filterAppointmentsStatus(status) {
-      currentAptStatusFilter = status;
+    function updateAppointmentStatusFilterUI() {
       ['all', 'upcoming', 'past'].forEach(s => {
         const btn = document.getElementById(`apt-status-${s}`);
         if (btn) {
-          if (s === status) {
+          if (s === currentAptStatusFilter) {
             btn.className = "px-2.5 py-1 rounded-md text-xs font-bold text-indigo-600 dark:text-indigo-400 underline";
           } else {
             btn.className = "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-indigo-600";
           }
         }
+        const count = document.getElementById(`count-status-${s}-apts`);
+        if (count) count.innerText = getAppointmentStatusCount(s);
       });
+    }
+
+    function filterAppointmentsStatus(status) {
+      currentAptStatusFilter = status;
       renderAppointments();
     }
 
@@ -4400,7 +4409,8 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       const virtualCount = apts.filter(a => a.format === 'Virtual').length;
 
       const badgeApp = document.getElementById('badge-appointments');
-      if (badgeApp) badgeApp.innerText = getUpcomingAppointmentCount();
+      if (badgeApp) badgeApp.innerText = getAppointmentStatusCount('upcoming');
+      updateAppointmentStatusFilterUI();
 
       const countAll = document.getElementById('count-all-apts');
       if (countAll) countAll.innerText = totalCount;
