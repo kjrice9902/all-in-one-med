@@ -609,12 +609,11 @@
           if (!hadWorker || reloading) return;
           reloading = true;
           const reloadWhenIdle = () => {
-            // Unsent text in a box on the page (Ask Claude, an Emergency Room edit) also waits
+            // Unsent text in a box on the page also waits
             const el = document.activeElement;
             const typing = el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(button|checkbox|radio|file|submit|range|color)$/i.test(el.type))) && el.value;
-            const aiDraft = document.getElementById('aiInput');
             const busy = document.querySelector('[id$="Modal"]:not(.hidden), [data-aio-sync-overlay]') ||
-              typing || (aiDraft && aiDraft.value.trim());
+              typing;
             if (busy) setTimeout(reloadWhenIdle, 2000);
             else location.reload();
           };
