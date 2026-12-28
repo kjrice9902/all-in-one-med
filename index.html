@@ -4174,11 +4174,15 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
     /* =====================================================================
        BADGES & COUNTS
        ===================================================================== */
+    function getUpcomingAppointmentCount() {
+      return (state.appointments || []).filter(a => a && a.status === 'upcoming').length;
+    }
+
     async function updateBadgesAndCounts() {
       updateRecycleBinCount();
       // 1. Appointments count badge
       const badgeApt = document.getElementById('badge-appointments');
-      if (badgeApt) badgeApt.innerText = (state.appointments || []).length;
+      if (badgeApt) badgeApt.innerText = getUpcomingAppointmentCount();
 
       // 2. Medications count badge
       const badgeMed = document.getElementById('badge-medications');
@@ -4396,7 +4400,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       const virtualCount = apts.filter(a => a.format === 'Virtual').length;
 
       const badgeApp = document.getElementById('badge-appointments');
-      if (badgeApp) badgeApp.innerText = totalCount;
+      if (badgeApp) badgeApp.innerText = getUpcomingAppointmentCount();
 
       const countAll = document.getElementById('count-all-apts');
       if (countAll) countAll.innerText = totalCount;
