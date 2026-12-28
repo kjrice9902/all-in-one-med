@@ -1063,16 +1063,15 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
         </div>
 
         <!-- Type Filter: All / Prescribed / OTC -->
-        <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
-          <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase px-1.5">Type:</span>
-          <button onclick="filterMedType('all')" id="med-type-filter-all" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 shadow-xs transition">All Types</button>
-          <button onclick="filterMedType('Prescribed')" id="med-type-filter-Prescribed" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 transition flex items-center space-x-1">
-            <span><svg class="ico ico-t" aria-hidden="true"><use href="#i-pill"/></svg>Prescribed</span>
-            <span id="count-prescribed-meds" class="tag-badge bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] ml-1">0</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="filterMedType('all')" id="med-type-filter-all" class="pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold">
+            <span>All Types</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-all-med-types" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
           </button>
-          <button onclick="filterMedType('OTC')" id="med-type-filter-OTC" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 transition flex items-center space-x-1">
-            <span><svg class="ico ico-t" aria-hidden="true"><use href="#i-leaf"/></svg>OTC</span>
-            <span id="count-otc-meds" class="tag-badge bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] ml-1">0</span>
+          <button onclick="filterMedType('Prescribed')" id="med-type-filter-Prescribed" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span><svg class="ico ico-t" aria-hidden="true"><use href="#i-pill"/></svg>Prescribed</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-prescribed-meds" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
+          </button>
+          <button onclick="filterMedType('OTC')" id="med-type-filter-OTC" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span><svg class="ico ico-t" aria-hidden="true"><use href="#i-leaf"/></svg>OTC</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-otc-meds" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
           </button>
         </div>
       </div>
@@ -5779,18 +5778,21 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       renderMedications();
     }
 
-    function filterMedType(type) {
-      currentMedTypeFilter = type;
+    function updateMedTypeFilterUI() {
       ['all', 'Prescribed', 'OTC'].forEach(t => {
         const btn = document.getElementById(`med-type-filter-${t}`);
         if (btn) {
-          if (t === type) {
-            btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 shadow-xs transition";
-          } else {
-            btn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 transition";
-          }
+          const active = t === currentMedTypeFilter;
+          btn.className = active
+            ? "pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold"
+            : "pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300";
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         }
       });
+    }
+
+    function filterMedType(type) {
+      currentMedTypeFilter = type;
       renderMedications();
     }
 
@@ -5801,6 +5803,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       document.getElementById('count-active-meds').innerText = allMeds.filter(m => m.status === 'active').length;
       document.getElementById('count-past-meds').innerText = allMeds.filter(m => m.status === 'past').length;
       updateMedFilterUI();
+      document.getElementById('count-all-med-types').innerText = allMeds.length;
 
       const prescribedCount = allMeds.filter(m => (m.medType || m.type || 'Prescribed') === 'Prescribed').length;
       const otcCount = allMeds.filter(m => (m.medType || m.type) === 'OTC').length;
@@ -5808,6 +5811,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       if (rxCountEl) rxCountEl.innerText = prescribedCount;
       const otcCountEl = document.getElementById('count-otc-meds');
       if (otcCountEl) otcCountEl.innerText = otcCount;
+      updateMedTypeFilterUI();
 
       let list = allMeds;
       if (currentMedFilter === 'active') list = list.filter(m => m.status === 'active');
