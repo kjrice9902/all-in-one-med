@@ -368,17 +368,17 @@ html body [data-tint][data-tint][data-tint] :is(.w-8.h-8, .w-9.h-9, .w-10.h-10).
     html body .apt-overdue-date { color: #b91c1c !important; }
     html.dark body .apt-overdue-date { color: #f87171 !important; }
   </style>
-  <style id="appointmentStatusPills">
-    /* Appointment status filters use the format filter pill shape, with a pink active box. */
-    html body .apt-status-tab { transition: background-color 0.15s ease; }
-    html body .apt-status-tab.is-active {
+  <style id="filterPills">
+    /* Status filters use the format filter pill shape, with a pink active box. */
+    html body .pink-filter-tab { transition: background-color 0.15s ease; }
+    html body .pink-filter-tab.is-active {
       background-color: #db2777 !important;
       color: #ffffff !important;
       box-shadow: 0 1px 2px rgba(219, 39, 119, 0.28) !important;
     }
-    html body .apt-status-tab:not(.is-active):hover { background-color: rgba(219, 39, 119, 0.14) !important; }
-    html body .apt-status-tab:not(.is-active) .apt-status-paren { display: none; }
-    html body .apt-status-tab:not(.is-active) .apt-status-count {
+    html body .pink-filter-tab:not(.is-active):hover { background-color: rgba(219, 39, 119, 0.14) !important; }
+    html body .pink-filter-tab:not(.is-active) .pink-filter-paren { display: none; }
+    html body .pink-filter-tab:not(.is-active) .pink-filter-count {
       display: inline-block;
       padding: 0.125rem 0.4rem;
       border: 1px solid rgba(219, 39, 119, 0.45);
@@ -1007,14 +1007,14 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
 
         <!-- Status Filter: Upcoming vs Past -->
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="filterAppointmentsStatus('all')" id="apt-status-all" class="apt-status-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span>All</span><span class="apt-status-count-wrap"><span class="apt-status-paren">(</span><span id="count-status-all-apts" class="apt-status-count">0</span><span class="apt-status-paren">)</span></span>
+          <button onclick="filterAppointmentsStatus('all')" id="apt-status-all" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>All</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-status-all-apts" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
           </button>
-          <button onclick="filterAppointmentsStatus('upcoming')" id="apt-status-upcoming" class="apt-status-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold">
-            <span>Upcoming</span><span class="apt-status-count-wrap"><span class="apt-status-paren">(</span><span id="count-status-upcoming-apts" class="apt-status-count">0</span><span class="apt-status-paren">)</span></span>
+          <button onclick="filterAppointmentsStatus('upcoming')" id="apt-status-upcoming" class="pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold">
+            <span>Upcoming</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-status-upcoming-apts" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
           </button>
-          <button onclick="filterAppointmentsStatus('past')" id="apt-status-past" class="apt-status-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span>Past History</span><span class="apt-status-count-wrap"><span class="apt-status-paren">(</span><span id="count-status-past-apts" class="apt-status-count">0</span><span class="apt-status-paren">)</span></span>
+          <button onclick="filterAppointmentsStatus('past')" id="apt-status-past" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>Past History</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-status-past-apts" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
           </button>
         </div>
       </div>
@@ -1050,10 +1050,16 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
 
       <!-- Filter Controls -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div class="flex items-center space-x-2">
-          <button onclick="filterMeds('all')" id="med-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-sm">All (<span id="count-all-meds">0</span>)</button>
-          <button onclick="filterMeds('active')" id="med-filter-active" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40">Active / Current (<span id="count-active-meds">0</span>)</button>
-          <button onclick="filterMeds('past')" id="med-filter-past" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40">Past / Discontinued (<span id="count-past-meds">0</span>)</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="filterMeds('all')" id="med-filter-all" class="pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold">
+            <span>All</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-all-meds" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
+          </button>
+          <button onclick="filterMeds('active')" id="med-filter-active" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>Active / Current</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-active-meds" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
+          </button>
+          <button onclick="filterMeds('past')" id="med-filter-past" class="pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>Past / Discontinued</span><span class="pink-filter-count-wrap"><span class="pink-filter-paren">(</span><span id="count-past-meds" class="pink-filter-count">0</span><span class="pink-filter-paren">)</span></span>
+          </button>
         </div>
 
         <!-- Type Filter: All / Prescribed / OTC -->
@@ -4225,8 +4231,8 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
         if (btn) {
           const active = s === currentAptStatusFilter;
           btn.className = active
-            ? "apt-status-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold"
-            : "apt-status-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300";
+            ? "pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold"
+            : "pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300";
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         }
         const count = document.getElementById(`count-status-${s}-apts`);
@@ -5755,18 +5761,21 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
     /* =====================================================================
        2. RENDER MEDICATIONS
        ===================================================================== */
-    function filterMeds(filter) {
-      currentMedFilter = filter;
+    function updateMedFilterUI() {
       ['all', 'active', 'past'].forEach(f => {
         const btn = document.getElementById(`med-filter-${f}`);
         if (btn) {
-          if (f === filter) {
-            btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-sm";
-          } else {
-            btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40";
-          }
+          const active = f === currentMedFilter;
+          btn.className = active
+            ? "pink-filter-tab is-active inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold"
+            : "pink-filter-tab inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300";
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         }
       });
+    }
+
+    function filterMeds(filter) {
+      currentMedFilter = filter;
       renderMedications();
     }
 
@@ -5791,6 +5800,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
       document.getElementById('count-all-meds').innerText = allMeds.length;
       document.getElementById('count-active-meds').innerText = allMeds.filter(m => m.status === 'active').length;
       document.getElementById('count-past-meds').innerText = allMeds.filter(m => m.status === 'past').length;
+      updateMedFilterUI();
 
       const prescribedCount = allMeds.filter(m => (m.medType || m.type || 'Prescribed') === 'Prescribed').length;
       const otcCount = allMeds.filter(m => (m.medType || m.type) === 'OTC').length;
