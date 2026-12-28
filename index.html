@@ -358,6 +358,8 @@ html body [data-tint][data-tint][data-tint] :is(.w-8.h-8, .w-9.h-9, .w-10.h-10).
     html body .apt-personal-badge { background: #ec4899 !important; color: #fff !important; border: 0 !important; font-weight: 800 !important; }
     html body div.apt-nodate.apt-nodate.apt-nodate.apt-nodate { background-image: none !important; border: 4px dashed #fbbf24 !important; border-color: #fbbf24 !important; background-color: rgba(245, 158, 11, .24) !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, .45), 0 0 28px -2px rgba(251, 191, 36, .9) !important; }
     html.dark body div.apt-nodate.apt-nodate.apt-nodate.apt-nodate { background-color: rgba(245, 158, 11, .2) !important; border-color: #fbbf24 !important; }
+    /* Refill reminders use a lighter dash than undated appointments. */
+    html body div.apt-nodate.apt-nodate.apt-nodate.apt-nodate.refill-reminder-item { border-width: 2px !important; }
     html body .apt-nodate-badge { background: #f59e0b !important; color: #1c1100 !important; border: 0 !important; font-weight: 800 !important; }
     html body .apt-nodate-date { color: #b45309 !important; }
     html.dark body .apt-nodate-date { color: #fbbf24 !important; }
@@ -4744,7 +4746,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
         </div>
         <div class="space-y-1.5">
           ${due.map(({ m, supply }) => `
-            <div class="apt-nodate flex items-start justify-between gap-2 p-2.5 rounded-xl border">
+            <div class="apt-nodate refill-reminder-item flex items-start justify-between gap-2 p-2.5 rounded-xl border">
               <button type="button" onclick="openEditModal('medications', ${jsAttr(m.id)})" class="text-left min-w-0 flex-1">
                 <span class="tag-badge apt-nodate-badge text-[10px]">Refill soon</span>
                 <p class="apt-nodate-date text-[11px] font-extrabold mt-1">${escapeHtml(describeSupply(supply))}</p>
@@ -4852,7 +4854,7 @@ html[data-ui-style="glass"] :is(button, a, label):is(.bg-indigo-500, .bg-indigo-
           </div>
           <div class="space-y-2">
             ${all.map(({ m, supply }) => `
-              <div class="apt-nodate p-3 rounded-xl border">
+              <div class="apt-nodate refill-reminder-item p-3 rounded-xl border">
                 <span class="tag-badge apt-nodate-badge text-[10px]">Refill soon</span>
                 <p class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">${escapeHtml(m.name)}${m.dosage ? ` · ${escapeHtml(m.dosage)}` : ''}</p>
                 <p class="apt-nodate-date text-xs font-extrabold mt-0.5">${escapeHtml(describeSupply(supply))}</p>
